@@ -28,6 +28,12 @@ export const routes: Routes = [
           import('./features/applications/applications.page').then((m) => m.ApplicationsPage),
         title: 'Заявки — UniStay Admin',
       },
+      {
+        path: 'student-proofs',
+        loadComponent: () =>
+          import('./features/student-proofs/student-proofs.page').then((m) => m.StudentProofsPage),
+        title: 'Проверка студентов — UniStay Admin',
+      },
       { path: '', pathMatch: 'full', redirectTo: 'applications' },
     ],
   },

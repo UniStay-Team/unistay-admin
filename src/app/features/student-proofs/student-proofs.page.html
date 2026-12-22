@@ -1,0 +1,116 @@
+<app-page-header
+  title="Проверка студентов"
+  description="Документы, которые ждут решения. Сначала самые старые."
+  [count]="count()"
+  [loading]="list.loading()"
+  (refresh)="list.reload()"
+/>
+
+@if (list.error(); as message) {
+  <div class="error-bar">
+    <p-message severity="error" icon="pi pi-exclamation-circle" [text]="message" />
+    <p-button label="Повторить" icon="pi pi-refresh" severity="secondary" [text]="true" (onClick)="list.reload()" />
+  </div>
+}
+
+<div class="table-card">
+  <p-table
+    [value]="list.rows()"
+    dataKey="id"
+    [lazy]="true"
+    [paginator]="true"
+    [rows]="pageSize"
+    [first]="(list.page() - 1) * pageSize"
+    [totalRecords]="list.count()"
+    [loading]="list.loading()"
+    [rowHover]="true"
+    [tableStyle]="{ 'min-width': '40rem' }"
+    (onLazyLoad)="onLazyLoad($event)"
+  >
+    <ng-template #header>
+      <tr>
+        <th style="width: 5rem">ID</th>
+        <th>Студент</th>
+        <th>Университет в профиле</th>
+        <th style="width: 11rem">Отправлен</th>
+        <th style="width: 9rem"></th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-proof>
+      <tr>
+        <td class="cell-id">#{{ proof.id }}</td>
+        <td>
+          <div class="cell-person">
+            <app-avatar [name]="proof.student_name" size="small" />
+            <div class="cell-stack">
+              <span class="cell-main">{{ proof.student_name }}</span>
+              <span class="muted">ID {{ proof.student_id }}</span>
+            </div>
+          </div>
+        </td>
+        <td>
+          @if (proof.university) {
+            {{ proof.university }}
+          } @else {
+            <span class="muted">Не указан</span>
+          }
+        </td>
+        <td class="nowrap">{{ proof.submitted_at | date: 'd MMM y, HH:mm' }}</td>
+        <td>
+          <p-button label="Проверить" icon="pi pi-eye" size="small" [outlined]="true" (onClick)="open(proof)" />
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="5">
+          @if (list.error()) {
+            <app-empty-state icon="pi-times-circle" title="Данные не загружены" text="Проверьте подключение к API и повторите запрос." />
+          } @else {
+            <app-empty-state icon="pi-check-circle" title="Все документы проверены" text="Новый документ появится здесь после обновления." />
+          }
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<p-dialog
+  [visible]="selected() !== null"
+  (visibleChange)="$event || close()"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '44rem', 'max-width': '95vw' }"
+  [header]="'Документ студента: ' + (selected()?.student_name ?? '')"
+>
+  <div class="document">
+    @if (document(); as file) {
+      @if (file.pdf) {
+        <iframe [src]="file.url" title="Документ студента"></iframe>
+      } @else {
+        <img [src]="file.url" alt="Документ студента" />
+      }
+    } @else if (!actionError()) {
+      <span class="muted">Документ загружается…</span>
+    }
+  </div>
+
+  @if (actionError(); as message) {
+    <p-message severity="error" icon="pi pi-exclamation-circle" [text]="message" />
+  }
+
+  <label for="reason">Причина отказа (её увидит студент)</label>
+  <textarea pTextarea id="reason" rows="2" maxlength="500" [ngModel]="reason()" (ngModelChange)="reason.set($event)"></textarea>
+
+  <div class="actions">
+    <p-button
+      label="Отклонить"
+      icon="pi pi-times"
+      severity="danger"
+      [outlined]="true"
+      [disabled]="!document() || !canReject() || saving()"
+      (onClick)="decide('reject')"
+    />
+    <p-button label="Одобрить" icon="pi pi-check" [disabled]="!document()" [loading]="saving()" (onClick)="decide('approve')" />
+  </div>
+</p-dialog>

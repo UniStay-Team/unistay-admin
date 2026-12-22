@@ -15,6 +15,7 @@ interface MenuItem {
 
 const MENU: MenuItem[] = [
   { path: 'applications', label: 'Заявки', icon: 'pi-file-check', permission: 'applications.read' },
+  { path: 'student-proofs', label: 'Проверка студентов', icon: 'pi-id-card', permission: 'student_proofs.review' },
   { path: 'listings', label: 'Объявления', icon: 'pi-building', permission: 'listings.read' },
   { path: 'users', label: 'Пользователи', icon: 'pi-users', permission: 'users.read' },
 ];
